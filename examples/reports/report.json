@@ -1,0 +1,89 @@
+{
+  "summary": {
+    "base": "prod",
+    "target": "local",
+    "totalStories": 1,
+    "comparedVariants": 1,
+    "critical": 0,
+    "major": 1,
+    "minor": 0,
+    "none": 0,
+    "startedAt": "2026-06-23T12:00:00.000Z",
+    "finishedAt": "2026-06-23T12:00:05.000Z",
+    "outputDir": "reports/design-guard"
+  },
+  "results": [
+    {
+      "story": {
+        "id": "button-primary",
+        "title": "Button",
+        "name": "Primary",
+        "tags": [],
+        "environment": "prod",
+        "url": "https://storybook.example.com/iframe.html?id=button-primary&viewMode=story"
+      },
+      "viewport": {
+        "name": "desktop",
+        "width": 1280,
+        "height": 900
+      },
+      "state": {
+        "name": "default",
+        "action": "none"
+      },
+      "visual": {
+        "baseImage": "reports/design-guard/images/prod/desktop/default/button-primary.png",
+        "targetImage": "reports/design-guard/images/local/desktop/default/button-primary.png",
+        "diffImage": "reports/design-guard/images/diff/desktop/default/button-primary.png",
+        "width": 1280,
+        "height": 900,
+        "diffPixels": 1842,
+        "diffPixelRatio": 0.001599,
+        "severity": "minor"
+      },
+      "css": {
+        "changedElements": [
+          {
+            "path": "button.primary",
+            "label": "button .primary",
+            "changes": [
+              {
+                "property": "font-weight",
+                "base": "400",
+                "target": "500"
+              },
+              {
+                "property": "padding",
+                "base": "12px 24px",
+                "target": "10px 20px"
+              }
+            ]
+          }
+        ],
+        "missingElements": [],
+        "addedElements": [],
+        "changeCount": 2,
+        "severity": "major"
+      },
+      "tokens": {
+        "changes": [
+          {
+            "name": "--radius-button",
+            "base": "8px",
+            "target": "4px"
+          }
+        ],
+        "severity": "minor"
+      },
+      "accessibility": {
+        "baseViolations": [],
+        "targetViolations": [],
+        "newViolations": [],
+        "severity": "none"
+      },
+      "severity": "major"
+    }
+  ],
+  "missingInTarget": [],
+  "addedInTarget": []
+}

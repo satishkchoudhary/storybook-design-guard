@@ -1,0 +1,85 @@
+environments:
+  local: http://localhost:6006
+  dev: https://dev-storybook.example.com
+  qa: https://qa-storybook.example.com
+  uat: https://uat-storybook.example.com
+  stage: https://stage-storybook.example.com
+  prod: https://storybook.example.com
+
+viewports:
+  - name: mobile
+    width: 375
+    height: 812
+  - name: tablet
+    width: 768
+    height: 1024
+  - name: desktop
+    width: 1280
+    height: 900
+  - name: wide
+    width: 1440
+    height: 1000
+
+states:
+  - name: default
+    action: none
+  - name: hover
+    action: hover
+    selector: button, a, [role='button']
+  - name: focus
+    action: focus
+    selector: button, a, input, [tabindex]:not([tabindex='-1'])
+  - name: active
+    action: active
+    selector: button, [role='button']
+
+visualThreshold:
+  failOn: major
+  maxDiffPixelRatio: 0.01
+  maxDiffPixels: 100
+
+cssThreshold:
+  failOn: major
+  maxChanges: 5
+
+accessibilityThreshold:
+  failOn: major
+  maxViolations: 0
+
+discovery:
+  include:
+    - "*"
+  exclude:
+    - "*.docs"
+
+ignore:
+  selectors:
+    - .dynamic-date
+    - .generated-id
+  cssProperties:
+    - animation
+    - transition
+    - caret-color
+  stories: []
+
+comparison:
+  rootSelector: "#storybook-root, #root, body"
+  captureFullPage: true
+  waitForTimeoutMs: 250
+  navigationTimeoutMs: 45000
+  maxElementsPerStory: 250
+
+tokens:
+  enabled: true
+  cssCustomProperties: true
+  files:
+    prod: ./tokens/prod.tokens.json
+    local: ./tokens/local.tokens.json
+
+reports:
+  outputDir: reports/design-guard
+  formats:
+    - html
+    - markdown
+    - json
+    - junit

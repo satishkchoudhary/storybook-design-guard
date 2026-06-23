@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="storybook-design-guard" tests="1" failures="1">
+  <testcase classname="storybook-design-guard.Button" name="button-primary / desktop / default">
+    <failure message="major: visual=0.160%, css=2, tokens=1, a11y=0">major: visual=0.160%, css=2, tokens=1, a11y=0</failure>
+  </testcase>
+</testsuite>

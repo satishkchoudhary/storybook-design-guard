@@ -1,0 +1,61 @@
+{
+  "name": "storybook-design-guard",
+  "version": "0.1.0",
+  "description": "A design system regression platform for comparing Storybook components across environments.",
+  "author": "Satish Choudhary",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "storybook-design-guard": "dist/cli.js",
+    "sbdg": "dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "design-guard.config.example.yaml"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx src/cli.ts",
+    "compare": "tsx src/cli.ts compare",
+    "discover": "tsx src/cli.ts discover",
+    "test": "vitest run",
+    "prepare": "npm run build"
+  },
+  "keywords": [
+    "storybook",
+    "playwright",
+    "visual-regression",
+    "design-system",
+    "accessibility",
+    "regression-testing"
+  ],
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "commander": "^12.1.0",
+    "js-yaml": "^4.1.0",
+    "pixelmatch": "^7.1.0",
+    "playwright": "^1.54.1",
+    "pngjs": "^7.0.0",
+    "sharp": "^0.33.5",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.54.1",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.10.2",
+    "@types/pixelmatch": "^5.2.6",
+    "@types/pngjs": "^6.0.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.9"
+  }
+}
