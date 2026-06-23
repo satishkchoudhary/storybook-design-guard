@@ -169,7 +169,7 @@ export async function writeHtmlReport(report: ComparisonReport, outputDir: strin
 <body>
   <header>
     <h1>Storybook Design Guard Report</h1>
-    <div>Base <code>${escapeHtml(report.summary.base)}</code> compared with target <code>${escapeHtml(report.summary.target)}</code></div>
+    <div>Base <code>${escapeHtml(report.summary.base)}</code> compared with target <code>${escapeHtml(report.summary.target)}</code>${report.summary.run ? ` using run <code>${escapeHtml(report.summary.run)}</code>` : ""}</div>
     <div class="summary">
       <div class="metric"><strong>${report.summary.comparedVariants}</strong><span>Variants</span></div>
       <div class="metric"><strong>${report.summary.critical}</strong><span>Critical</span></div>

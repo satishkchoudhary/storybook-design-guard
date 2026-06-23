@@ -28,6 +28,17 @@ const stateSchema = z.object({
 
 const reportFormatSchema = z.enum(["json", "markdown", "html", "junit"]);
 
+const runPresetSchema = z.object({
+  description: z.string().optional(),
+  base: z.string().optional(),
+  target: z.string().optional(),
+  stories: z.array(z.string()).optional(),
+  viewports: z.array(z.string()).optional(),
+  states: z.array(z.string()).optional(),
+  outputDir: z.string().optional(),
+  formats: z.array(reportFormatSchema).optional()
+});
+
 export const configSchema = z.object({
   visualThreshold: thresholdSchema.default(defaultConfig.visualThreshold),
   cssThreshold: thresholdSchema.default(defaultConfig.cssThreshold),
@@ -71,7 +82,8 @@ export const configSchema = z.object({
       outputDir: z.string().min(1).default(defaultConfig.reports.outputDir),
       formats: z.array(reportFormatSchema).min(1).default(defaultConfig.reports.formats)
     })
-    .default(defaultConfig.reports)
+    .default(defaultConfig.reports),
+  runs: z.record(runPresetSchema).default(defaultConfig.runs)
 });
 
 export type RawConfig = z.input<typeof configSchema>;

@@ -90,6 +90,37 @@ Limit the comparison:
 npm run compare -- --base prod --target local --story "Button*" --viewport desktop --state hover
 ```
 
+Run a named preset from config:
+
+```bash
+npm run compare -- --run button-suite
+```
+
+Named runs can target one story, a component family, or a full suite:
+
+```yaml
+runs:
+  one-story:
+    base: prod
+    target: local
+    stories: [button-primary]
+    viewports: [desktop]
+    states: [default]
+
+  button-suite:
+    base: prod
+    target: qa
+    stories: [button-*]
+    viewports: [mobile, desktop]
+    states: [default, hover, focus]
+```
+
+You can narrow a preset at runtime:
+
+```bash
+npm run compare -- --run button-suite --story "button-primary" --state hover
+```
+
 Discover stories:
 
 ```bash
@@ -121,6 +152,7 @@ storybook-design-guard compare --base prod --target local
 storybook-design-guard compare --base prod --target qa
 storybook-design-guard compare --base prod --target uat
 storybook-design-guard compare --base qa --target uat
+storybook-design-guard compare --run button-suite
 storybook-design-guard discover --env prod
 storybook-design-guard init
 ```

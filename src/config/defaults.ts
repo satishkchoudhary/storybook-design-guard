@@ -113,5 +113,6 @@ export const defaultConfig: DesignGuardConfig = {
   reports: {
     outputDir: "reports/design-guard",
     formats: ["html", "markdown", "json", "junit"]
-  }
+  },
+  runs: {}
 };

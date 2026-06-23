@@ -63,6 +63,17 @@ export interface ReportConfig {
   formats: ReportFormat[];
 }
 
+export interface RunPresetConfig {
+  description?: string;
+  base?: string;
+  target?: string;
+  stories?: string[];
+  viewports?: string[];
+  states?: string[];
+  outputDir?: string;
+  formats?: ReportFormat[];
+}
+
 export interface DesignGuardConfig {
   visualThreshold: ThresholdConfig;
   cssThreshold: ThresholdConfig;
@@ -75,6 +86,7 @@ export interface DesignGuardConfig {
   comparison: ComparisonConfig;
   tokens: TokenConfig;
   reports: ReportConfig;
+  runs: Record<string, RunPresetConfig>;
 }
 
 export interface StorybookStory {
@@ -190,6 +202,7 @@ export interface StoryComparisonResult {
 }
 
 export interface ComparisonSummary {
+  run?: string;
   base: string;
   target: string;
   totalStories: number;

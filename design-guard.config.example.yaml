@@ -83,3 +83,46 @@ reports:
     - markdown
     - json
     - junit
+
+runs:
+  one-story:
+    description: On-demand check for one Storybook story.
+    base: prod
+    target: local
+    stories:
+      - button-primary
+    viewports:
+      - desktop
+    states:
+      - default
+
+  button-suite:
+    description: Focused regression suite for all button stories.
+    base: prod
+    target: qa
+    stories:
+      - button-*
+    viewports:
+      - mobile
+      - desktop
+    states:
+      - default
+      - hover
+      - focus
+
+  nightly-full:
+    description: Full scheduled regression suite.
+    base: prod
+    target: stage
+    stories:
+      - "*"
+    viewports:
+      - mobile
+      - tablet
+      - desktop
+      - wide
+    states:
+      - default
+      - hover
+      - focus
+      - active

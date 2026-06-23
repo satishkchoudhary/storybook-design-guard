@@ -130,3 +130,72 @@ tokens:
 ```
 
 CSS custom properties and token-file values are merged before comparison.
+
+## Named Runs
+
+Named runs let teams define reusable on-demand suites in config instead of typing long CLI filters.
+
+```yaml
+runs:
+  one-story:
+    description: Check one Storybook story before merging a small fix.
+    base: prod
+    target: local
+    stories:
+      - button-primary
+    viewports:
+      - desktop
+    states:
+      - default
+
+  button-suite:
+    description: Check all button stories across key states.
+    base: prod
+    target: qa
+    stories:
+      - button-*
+    viewports:
+      - mobile
+      - desktop
+    states:
+      - default
+      - hover
+      - focus
+
+  nightly-full:
+    description: Full scheduled regression run.
+    base: prod
+    target: stage
+    stories:
+      - "*"
+    viewports:
+      - mobile
+      - tablet
+      - desktop
+      - wide
+    states:
+      - default
+      - hover
+      - focus
+      - active
+```
+
+Run a preset:
+
+```bash
+storybook-design-guard compare --run button-suite
+```
+
+Override environments while reusing the story, viewport, and state filters:
+
+```bash
+storybook-design-guard compare --run button-suite --base prod --target branch-preview
+```
+
+Narrow a preset at runtime:
+
+```bash
+storybook-design-guard compare --run button-suite --story button-primary --state hover
+```
+
+CLI filters narrow the configured preset. This makes it safe to define a broad suite and then run one story from that suite during local debugging.

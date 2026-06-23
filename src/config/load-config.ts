@@ -96,6 +96,10 @@ function mergeConfig(base: DesignGuardConfig, overrides: RawConfig): RawConfig {
     reports: {
       ...base.reports,
       ...overrides.reports
+    },
+    runs: {
+      ...base.runs,
+      ...overrides.runs
     }
   };
 }

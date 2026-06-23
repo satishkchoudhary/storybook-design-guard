@@ -11,6 +11,7 @@ import type {
   ComparisonReport,
   DesignGuardConfig,
   ReportFormat,
+  RunPresetConfig,
   Severity,
   StoryComparisonResult,
   StorybookStory
@@ -22,8 +23,9 @@ import { writeReports } from "../reporters/write.js";
 
 export interface RunComparisonOptions {
   configPath?: string;
-  base: string;
-  target: string;
+  run?: string;
+  base?: string;
+  target?: string;
   story?: string[];
   viewport?: string[];
   state?: string[];
@@ -42,26 +44,24 @@ export interface RunComparisonResult {
 export async function runComparison(options: RunComparisonOptions): Promise<RunComparisonResult> {
   const startedAt = new Date().toISOString();
   const config = await loadConfig(options.configPath);
-  applyRuntimeOverrides(config, options);
-  validateEnvironment(config, options.base);
-  validateEnvironment(config, options.target);
+  const plan = resolveComparisonPlan(config, options);
+  applyRuntimeOverrides(config, plan);
+  validateEnvironment(config, plan.base);
+  validateEnvironment(config, plan.target);
   await ensureDir(config.reports.outputDir);
 
-  options.update?.(`Discovering stories in ${options.base}`);
-  const baseStories = await discoverStories(options.base, config.environments[options.base], config);
-  options.update?.(`Discovering stories in ${options.target}`);
-  const targetStories = await discoverStories(options.target, config.environments[options.target], config);
+  options.update?.(`Discovering stories in ${plan.base}`);
+  const baseStories = await discoverStories(plan.base, config.environments[plan.base], config);
+  options.update?.(`Discovering stories in ${plan.target}`);
+  const targetStories = await discoverStories(plan.target, config.environments[plan.target], config);
 
   const baseIndex = indexStoriesById(baseStories);
   const targetIndex = indexStoriesById(targetStories);
   const missingInTarget = baseStories.filter((story) => !targetIndex.has(story.id));
   const addedInTarget = targetStories.filter((story) => !baseIndex.has(story.id));
-  const storiesToCompare = filterStories(
-    baseStories.filter((story) => targetIndex.has(story.id)),
-    options.story
-  );
-  const viewports = filterByName(config.viewports, options.viewport);
-  const states = filterByName(config.states, options.state);
+  const storiesToCompare = filterStories(baseStories.filter((story) => targetIndex.has(story.id)), plan.stories);
+  const viewports = filterByName(config.viewports, plan.viewports);
+  const states = filterByName(config.states, plan.states);
   const browser = await chromium.launch();
   const results: StoryComparisonResult[] = [];
 
@@ -79,8 +79,8 @@ export async function runComparison(options: RunComparisonOptions): Promise<RunC
 
           const baseSnapshot = await captureStoryVariant({
             browser,
-            environment: options.base,
-            environmentUrl: config.environments[options.base],
+            environment: plan.base,
+            environmentUrl: config.environments[plan.base],
             story,
             viewport,
             state,
@@ -89,8 +89,8 @@ export async function runComparison(options: RunComparisonOptions): Promise<RunC
           });
           const targetSnapshot = await captureStoryVariant({
             browser,
-            environment: options.target,
-            environmentUrl: config.environments[options.target],
+            environment: plan.target,
+            environmentUrl: config.environments[plan.target],
             story: targetStory,
             viewport,
             state,
@@ -134,8 +134,9 @@ export async function runComparison(options: RunComparisonOptions): Promise<RunC
   }
 
   const summary = buildSummary({
-    base: options.base,
-    target: options.target,
+    run: plan.run,
+    base: plan.base,
+    target: plan.target,
     outputDir: config.reports.outputDir,
     startedAt,
     finishedAt: new Date().toISOString(),
@@ -160,7 +161,69 @@ export async function runComparison(options: RunComparisonOptions): Promise<RunC
   };
 }
 
-function applyRuntimeOverrides(config: DesignGuardConfig, options: RunComparisonOptions): void {
+interface ComparisonPlan {
+  run?: string;
+  base: string;
+  target: string;
+  stories?: string[];
+  viewports?: string[];
+  states?: string[];
+  outputDir?: string;
+  formats?: ReportFormat[];
+}
+
+export function resolveComparisonPlan(
+  config: DesignGuardConfig,
+  options: RunComparisonOptions
+): ComparisonPlan {
+  const preset = resolveRunPreset(config, options.run);
+  const base = options.base ?? preset.base;
+  const target = options.target ?? preset.target;
+
+  if (!base || !target) {
+    throw new Error("Both --base and --target are required unless they are provided by --run.");
+  }
+
+  return {
+    run: options.run,
+    base,
+    target,
+    stories: combineFilters(preset.stories, options.story),
+    viewports: combineFilters(preset.viewports, options.viewport),
+    states: combineFilters(preset.states, options.state),
+    outputDir: options.outputDir ?? preset.outputDir,
+    formats: options.formats ?? preset.formats
+  };
+}
+
+function resolveRunPreset(config: DesignGuardConfig, runName?: string): RunPresetConfig {
+  if (!runName) {
+    return {};
+  }
+
+  const preset = config.runs[runName];
+
+  if (!preset) {
+    const names = Object.keys(config.runs).sort().join(", ");
+    throw new Error(`Unknown run preset "${runName}". Available runs: ${names || "none"}`);
+  }
+
+  return preset;
+}
+
+function combineFilters(presetFilters?: string[], cliFilters?: string[]): string[] | undefined {
+  if (!presetFilters || presetFilters.length === 0) {
+    return cliFilters;
+  }
+
+  if (!cliFilters || cliFilters.length === 0) {
+    return presetFilters;
+  }
+
+  return [...presetFilters, "__AND__", ...cliFilters];
+}
+
+function applyRuntimeOverrides(config: DesignGuardConfig, options: ComparisonPlan): void {
   if (options.outputDir) {
     config.reports.outputDir = options.outputDir;
   }
@@ -182,9 +245,11 @@ function filterStories(stories: StorybookStory[], filters?: string[]): Storybook
     return stories;
   }
 
+  const grouped = splitFilterGroups(filters);
+
   return stories.filter((story) => {
     const searchable = [story.id, story.title, story.name].join(" ");
-    return matchesAny(searchable, filters) || matchesAny(story.id, filters);
+    return grouped.every((group) => matchesAny(searchable, group) || matchesAny(story.id, group));
   });
 }
 
@@ -193,10 +258,28 @@ function filterByName<T extends { name: string }>(items: T[], filters?: string[]
     return items;
   }
 
-  return items.filter((item) => matchesAny(item.name, filters));
+  const grouped = splitFilterGroups(filters);
+
+  return items.filter((item) => grouped.every((group) => matchesAny(item.name, group)));
+}
+
+function splitFilterGroups(filters: string[]): string[][] {
+  return filters.reduce<string[][]>(
+    (groups, filter) => {
+      if (filter === "__AND__") {
+        groups.push([]);
+        return groups;
+      }
+
+      groups[groups.length - 1]?.push(filter);
+      return groups;
+    },
+    [[]]
+  );
 }
 
 function buildSummary(input: {
+  run?: string;
   base: string;
   target: string;
   outputDir: string;
@@ -218,6 +301,7 @@ function buildSummary(input: {
   }
 
   return {
+    run: input.run,
     base: input.base,
     target: input.target,
     totalStories: input.totalStories,

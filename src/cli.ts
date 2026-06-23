@@ -18,8 +18,9 @@ program
 program
   .command("compare")
   .description("Compare stories between two configured Storybook environments.")
-  .requiredOption("--base <name>", "Base environment name, such as prod")
-  .requiredOption("--target <name>", "Target environment name, such as local")
+  .option("--base <name>", "Base environment name, such as prod")
+  .option("--target <name>", "Target environment name, such as local")
+  .option("--run <name>", "Named run preset from the config file")
   .option("-c, --config <path>", "Path to a YAML or JSON config file")
   .option("--story <pattern...>", "Story id, title, or wildcard pattern to compare")
   .option("--viewport <name...>", "Viewport name or wildcard pattern to compare")
@@ -31,6 +32,7 @@ program
     const formats = parseFormats(options.format);
     const result = await runComparison({
       configPath: options.config,
+      run: options.run,
       base: options.base,
       target: options.target,
       story: options.story,
@@ -170,5 +172,29 @@ reports:
     - markdown
     - json
     - junit
+
+runs:
+  smoke:
+    description: Fast pull request check for key stories.
+    base: prod
+    target: local
+    stories:
+      - button-*
+      - input-*
+    viewports:
+      - desktop
+    states:
+      - default
+
+  button-primary:
+    description: One-story on-demand check.
+    base: prod
+    target: local
+    stories:
+      - button-primary
+    viewports:
+      - desktop
+    states:
+      - default
 `;
 }

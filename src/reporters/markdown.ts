@@ -11,6 +11,9 @@ export async function writeMarkdownReport(report: ComparisonReport, outputDir: s
   lines.push("");
   lines.push(`Base: \`${report.summary.base}\``);
   lines.push(`Target: \`${report.summary.target}\``);
+  if (report.summary.run) {
+    lines.push(`Run: \`${report.summary.run}\``);
+  }
   lines.push(`Compared variants: \`${report.summary.comparedVariants}\``);
   lines.push(`Finished: \`${report.summary.finishedAt}\``);
   lines.push("");
